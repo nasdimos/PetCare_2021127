@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Complete visit')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>Complete visit</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="card">
+        <p><strong th:text="${appointment.pet.name}"></strong> ·
+            <span th:text="${#temporals.format(appointment.startTime, 'yyyy-MM-dd HH:mm')}"></span> ·
+            <span th:text="${appointment.reason} ?: ''"></span>
+            <span class="badge" th:classappend="${appointment.status}" th:text="${appointment.status}"></span></p>
+        <form th:action="@{/vet/appointments/{id}/complete(id=${appointment.id})}" th:object="${form}" method="post">
+            <label>Notes</label><textarea th:field="*{notes}" rows="4" required></textarea>
+            <div class="field-err" th:errors="*{notes}"></div>
+            <label>Treatment</label><textarea th:field="*{treatment}" rows="2"></textarea>
+            <h2 style="margin-top:14px">Vaccinations (optional)</h2>
+            <div class="grid">
+                <div><label>Vaccine 1</label><input th:field="*{vaccine1}" placeholder="e.g. Rabies"></div>
+                <div><label>Next due</label><input type="date" th:field="*{nextDue1}"></div>
+                <div><label>Vaccine 2</label><input th:field="*{vaccine2}"></div>
+                <div><label>Next due</label><input type="date" th:field="*{nextDue2}"></div>
+            </div>
+            <p class="muted">Saved in one transaction: if any vaccination breaks a rule, nothing is saved.
+                Vaccinations of micro-chipped pets are then reported to the national registry.</p>
+            <button type="submit">Save visit</button>
+            <a class="btn secondary" th:href="@{/vet/appointments}">Back</a>
+        </form>
+    </div>
+</main>
+</body>
+</html>

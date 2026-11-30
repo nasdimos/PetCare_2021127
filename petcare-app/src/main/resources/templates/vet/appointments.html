@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Schedule')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>My schedule</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="card">
+        <div class="table-wrap">
+        <table>
+            <tr><th>When</th><th>Pet</th><th>Owner</th><th>Status</th><th>Reason</th><th>Actions</th></tr>
+            <tr th:each="a : ${appointments}">
+                <td th:text="${#temporals.format(a.startTime, 'yyyy-MM-dd HH:mm')}"></td>
+                <td><a th:href="@{/vet/pets/{id}(id=${a.pet.id})}" th:text="${a.pet.name}"></a></td>
+                <td th:text="${a.pet.owner.fullName}"></td>
+                <td><span class="badge" th:classappend="${a.status}" th:text="${a.status}"></span></td>
+                <td th:text="${a.reason} ?: '-'"></td>
+                <td>
+                    <form th:if="${a.status.name() == 'REQUESTED'}" th:action="@{/vet/appointments/{id}/confirm(id=${a.id})}" method="post" class="inline">
+                        <button type="submit">Confirm</button></form>
+                    <a th:if="${a.status.name() == 'CONFIRMED'}" class="btn" th:href="@{/vet/appointments/{id}/complete(id=${a.id})}">Complete visit</a>
+                    <form th:if="${a.status.active}" th:action="@{/vet/appointments/{id}/cancel(id=${a.id})}" method="post" class="inline">
+                        <button type="submit" class="danger">Cancel</button></form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(appointments)}"><td colspan="6" class="muted">No appointments.</td></tr>
+        </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,58 @@
+# Three independent processes on one Docker network:
+#   db (PostgreSQL, TCP 5432)  <--JDBC--  petcare-app (HTTP 8080)  --HTTP/JSON-->  pet-registry (HTTP 8081)
+# Secrets come from .env (copy .env.example), never from this file.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: petcare
+      POSTGRES_USER: petcare
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U petcare -d petcare"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  pet-registry:
+    build:
+      context: .
+      args:
+        MODULE: pet-registry
+    environment:
+      REGISTRY_API_TOKEN: ${REGISTRY_API_TOKEN:?set REGISTRY_API_TOKEN in .env}
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8081'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  petcare-app:
+    build:
+      context: .
+      args:
+        MODULE: petcare-app
+    depends_on:
+      db:
+        condition: service_healthy
+      pet-registry:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/petcare
+      DB_USER: petcare
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      REGISTRY_URL: http://pet-registry:8081
+      REGISTRY_API_TOKEN: ${REGISTRY_API_TOKEN}
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

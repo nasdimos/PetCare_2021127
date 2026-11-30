@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My pets')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>My pets</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="card">
+        <div class="table-wrap">
+        <table>
+            <tr><th>Name</th><th>Species</th><th>Breed</th><th>Born</th><th>Microchip</th><th></th></tr>
+            <tr th:each="p : ${pets}">
+                <td th:text="${p.name}"></td>
+                <td th:text="${p.species}"></td>
+                <td th:text="${p.breed} ?: '-'"></td>
+                <td th:text="${p.birthDate} ?: '-'"></td>
+                <td th:text="${p.microchip} ?: '-'"></td>
+                <td><a th:href="@{/owner/pets/{id}(id=${p.id})}">History</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(pets)}"><td colspan="6" class="muted">No pets yet.</td></tr>
+        </table>
+        </div>
+    </div>
+    <div class="card">
+        <h2>Register a pet</h2>
+        <form th:action="@{/owner/pets}" th:object="${petForm}" method="post">
+            <div class="grid">
+                <div><label>Name</label><input th:field="*{name}" required><div class="field-err" th:errors="*{name}"></div></div>
+                <div><label>Species</label>
+                    <select th:field="*{species}" required>
+                        <option value="">-- choose --</option>
+                        <option th:each="s : ${species}" th:value="${s}" th:text="${s}"></option>
+                    </select><div class="field-err" th:errors="*{species}"></div></div>
+                <div><label>Breed</label><input th:field="*{breed}"></div>
+                <div><label>Birth date</label><input type="date" th:field="*{birthDate}"><div class="field-err" th:errors="*{birthDate}"></div></div>
+                <div><label>Microchip (15 digits, optional)</label><input th:field="*{microchip}" placeholder="900000000000004"><div class="field-err" th:errors="*{microchip}"></div></div>
+            </div>
+            <p class="muted">A microchip is checked with the national pet registry before the pet is saved.</p>
+            <button type="submit">Register pet</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

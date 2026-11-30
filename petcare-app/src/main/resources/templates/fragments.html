@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · PetCare'">PetCare</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:fragment="nav">
+    <a class="brand" th:href="@{/}">🐾 PetCare</a>
+    <th:block sec:authorize="hasRole('OWNER')">
+        <a th:href="@{/owner/pets}">My pets</a>
+        <a th:href="@{/owner/appointments}">Appointments</a>
+    </th:block>
+    <th:block sec:authorize="hasRole('VET')">
+        <a th:href="@{/vet/appointments}">Schedule</a>
+        <a th:href="@{/vet/availability}">Working hours</a>
+    </th:block>
+    <a th:href="@{/swagger-ui.html}">API</a>
+    <th:block sec:authorize="isAuthenticated()">
+        <span sec:authentication="name">user</span>
+        <form th:action="@{/logout}" method="post"><button type="submit">Log out</button></form>
+    </th:block>
+    <th:block sec:authorize="!isAuthenticated()">
+        <a th:href="@{/login}">Log in</a>
+        <a th:href="@{/register}">Register</a>
+    </th:block>
+</header>
+<div th:fragment="flash">
+    <div class="alert ok" th:if="${success}" th:text="${success}"></div>
+    <div class="alert err" th:if="${error}" th:text="${error}"></div>
+</div>
+</body>
+</html>

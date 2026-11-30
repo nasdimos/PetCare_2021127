@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${h.pet.name})}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1 th:text="${h.pet.name} + ' (' + ${h.pet.species} + ')'">Pet</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <div th:replace="~{owner/pet-history :: history}"></div>
+</main>
+</body>
+</html>

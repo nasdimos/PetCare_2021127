@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Working hours')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>Working hours</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="card">
+        <form th:action="@{/vet/availability}" th:object="${form}" method="post">
+            <div class="table-wrap">
+            <table>
+                <tr><th>Day</th><th>Working</th><th>From</th><th>To</th></tr>
+                <tr th:each="r, st : *{rows}">
+                    <td th:text="${r.day}"></td>
+                    <td><input type="hidden" th:field="*{rows[__${st.index}__].day}">
+                        <input type="checkbox" th:field="*{rows[__${st.index}__].enabled}" style="width:auto"></td>
+                    <td><input type="time" th:field="*{rows[__${st.index}__].start}"></td>
+                    <td><input type="time" th:field="*{rows[__${st.index}__].end}"></td>
+                </tr>
+            </table>
+            </div>
+            <p><button type="submit">Save</button></p>
+        </form>
+    </div>
+</main>
+</body>
+</html>
