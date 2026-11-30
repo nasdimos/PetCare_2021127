@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Error')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <div class="card">
+        <h1 th:text="${status != null ? 'Error ' + status : 'Error'}">Error</h1>
+        <p th:text="${message != null and message != '' ? message : 'Something went wrong.'}">Something went wrong.</p>
+        <p><a th:href="@{/dashboard}">Back</a></p>
+    </div>
+</main>
+</body>
+</html>

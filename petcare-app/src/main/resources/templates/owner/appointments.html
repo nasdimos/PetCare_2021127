@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Appointments')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>Appointments</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="card">
+        <h2>Book an appointment</h2>
+        <form th:action="@{/owner/appointments}" th:object="${bookForm}" method="post">
+            <div class="grid">
+                <div><label>Pet</label>
+                    <select th:field="*{petId}" required>
+                        <option value="">-- choose --</option>
+                        <option th:each="p : ${pets}" th:value="${p.id}" th:text="${p.name}"></option>
+                    </select><div class="field-err" th:errors="*{petId}"></div></div>
+                <div><label>Vet</label>
+                    <select th:field="*{vetId}" required>
+                        <option value="">-- choose --</option>
+                        <option th:each="v : ${vets}" th:value="${v.id}" th:text="${v.fullName}"></option>
+                    </select><div class="field-err" th:errors="*{vetId}"></div></div>
+                <div><label>Date</label><input type="date" th:field="*{date}" required><div class="field-err" th:errors="*{date}"></div></div>
+                <div><label>Time (every 30 min)</label><input type="time" step="1800" th:field="*{time}" required><div class="field-err" th:errors="*{time}"></div></div>
+            </div>
+            <label>Reason</label><input th:field="*{reason}" placeholder="e.g. vaccination, check-up">
+            <p class="muted">Appointments last 30 minutes, must be booked at least 2 hours ahead and can be cancelled online up to 24 hours before.</p>
+            <button type="submit">Request appointment</button>
+        </form>
+        <details style="margin-top:10px"><summary class="muted">Vets' working hours</summary>
+            <div th:each="v : ${vets}"><strong th:text="${v.fullName}"></strong>:
+                <span th:each="a, st : ${hours[v.id]}" th:text="${a.dayOfWeek.toString().substring(0,3)} + ' ' + ${a.startTime} + '-' + ${a.endTime} + (${st.last} ? '' : ', ')"></span>
+            </div>
+        </details>
+    </div>
+    <div class="card">
+        <h2>My appointments</h2>
+        <div class="table-wrap">
+        <table>
+            <tr><th>When</th><th>Pet</th><th>Vet</th><th>Status</th><th>Reason</th><th></th></tr>
+            <tr th:each="a : ${appointments}">
+                <td th:text="${#temporals.format(a.startTime, 'yyyy-MM-dd HH:mm')}"></td>
+                <td th:text="${a.pet.name}"></td>
+                <td th:text="${a.vet.fullName}"></td>
+                <td><span class="badge" th:classappend="${a.status}" th:text="${a.status}"></span>
+                    <div class="muted" th:if="${a.cancellationReason}" th:text="${a.cancellationReason}"></div></td>
+                <td th:text="${a.reason} ?: '-'"></td>
+                <td><form th:if="${a.status.active}" th:action="@{/owner/appointments/{id}/cancel(id=${a.id})}" method="post" class="inline">
+                    <button type="submit" class="danger">Cancel</button></form></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(appointments)}"><td colspan="6" class="muted">No appointments.</td></tr>
+        </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

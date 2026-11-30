@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="history">
+    <div class="card">
+        <p class="muted">
+            Breed: <span th:text="${h.pet.breed} ?: '-'"></span> ·
+            Born: <span th:text="${h.pet.birthDate} ?: '-'"></span> ·
+            Microchip: <span th:text="${h.pet.microchip} ?: 'none'"></span> ·
+            Owner: <span th:text="${h.pet.ownerName}"></span>
+        </p>
+    </div>
+    <div class="card">
+        <h2>Vaccinations</h2>
+        <div class="table-wrap">
+        <table>
+            <tr><th>Vaccine</th><th>Given</th><th>Next due</th><th>National registry</th><th th:if="${vetView}"></th></tr>
+            <tr th:each="v : ${h.vaccinations}">
+                <td th:text="${v.vaccine}"></td>
+                <td th:text="${v.administeredOn}"></td>
+                <td th:text="${v.nextDueOn} ?: '-'"></td>
+                <td><span class="badge" th:classappend="${v.registryStatus}" th:text="${v.registryStatus}"></span>
+                    <span class="muted" th:if="${v.registryReference}" th:text="${v.registryReference}"></span>
+                    <div class="muted" th:if="${v.lastSyncMessage}" th:text="${v.lastSyncMessage}"></div></td>
+                <td th:if="${vetView}">
+                    <form th:if="${v.registryStatus == 'PENDING' or v.registryStatus == 'UNKNOWN' or v.registryStatus == 'FAILED'}"
+                          th:action="@{/vet/vaccinations/{id}/sync(id=${v.id})}" method="post" class="inline">
+                        <input type="hidden" name="petId" th:value="${h.pet.id}">
+                        <button type="submit" class="secondary">Re-send</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(h.vaccinations)}"><td colspan="5" class="muted">No vaccinations recorded.</td></tr>
+        </table>
+        </div>
+    </div>
+    <div class="card">
+        <h2>Visits</h2>
+        <div th:each="v : ${h.visits}" style="border-bottom:1px solid var(--line); padding:8px 0">
+            <strong th:text="${#temporals.format(v.visitTime, 'yyyy-MM-dd HH:mm')}"></strong> · <span th:text="${v.vetName}"></span>
+            <div><span class="muted">Notes:</span> <span th:text="${v.notes}"></span></div>
+            <div th:if="${v.treatment}"><span class="muted">Treatment:</span> <span th:text="${v.treatment}"></span></div>
+        </div>
+        <p class="muted" th:if="${#lists.isEmpty(h.visits)}">No visits yet.</p>
+    </div>
+    <div class="card">
+        <h2>Appointments</h2>
+        <div class="table-wrap">
+        <table>
+            <tr><th>When</th><th>Vet</th><th>Status</th><th>Reason</th></tr>
+            <tr th:each="a : ${h.appointments}">
+                <td th:text="${#temporals.format(a.startTime, 'yyyy-MM-dd HH:mm')}"></td>
+                <td th:text="${a.vetName}"></td>
+                <td><span class="badge" th:classappend="${a.status}" th:text="${a.status}"></span></td>
+                <td th:text="${a.reason} ?: '-'"></td>
+            </tr>
+        </table>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <div class="card">
+        <h1>Veterinary appointments and pet health records</h1>
+        <p>Owners register their pets, book appointments and see visit and vaccination history.
+            Vets manage their working hours, confirm or cancel appointments and record notes, treatments and vaccinations.</p>
+        <p>Microchips are verified with, and vaccinations are reported to, the national pet registry (an independent service).</p>
+        <p><a class="btn" th:href="@{/login}">Log in</a> <a class="btn secondary" th:href="@{/register}">Create an owner account</a></p>
+    </div>
+</main>
+</body>
+</html>
